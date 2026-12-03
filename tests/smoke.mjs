@@ -23,6 +23,24 @@ for(const [name,config] of [['desktop',{viewport:{width:1440,height:900}}],['mob
  await page.locator('#opacity').fill('0.4');
  await page.locator('#region').selectOption('medulla');
  assert((await page.locator('#clinical').textContent()).includes('远外侧'));
+ const counts={midbrain:5,pons:6,medulla:5,thalamus:6};
+ for(const [region,count] of Object.entries(counts)){
+   await page.locator('#region').selectOption(region);
+   assert.equal(await page.locator('#subtype option').count(),count);
+   for(let i=0;i<count;i++){
+     await page.locator('#subtype').selectOption(String(i));
+     assert((await page.locator('#clinical').textContent()).includes('危险警示'));
+   }
+ }
+ await page.locator('#history').selectOption({index:3});
+ await page.locator('#surface').selectOption({index:3});
+ await page.locator('#dva').selectOption({index:1});
+ assert((await page.locator('#discussion').textContent()).includes('静脉性梗死'));
+ await page.locator('#teachingView').click();
+ await page.locator('#simPlace').click();
+ assert.equal(await page.locator('#simPlace').getAttribute('aria-pressed'),'true');
+ await page.locator('#simClear').click();
+ assert.equal(await page.locator('#simPlace').getAttribute('aria-pressed'),'false');
  await page.locator('#fit').click();
  await page.waitForTimeout(500);
  assert.equal(errors.length,0,name+' JS errors: '+errors.join(';'));
