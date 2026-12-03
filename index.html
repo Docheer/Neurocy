@@ -12,7 +12,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
 </head>
 <body>
-<header><div><div class="eyebrow">NEUROCY / MICROSURGICAL ANATOMY</div><h1>脑干海绵状血管瘤<br><span style="color:#80d8d0">三维解剖与入路教学</span></h1><small>Brainstem & thalamic cavernous malformations · v0.5 mesh integration preview</small></div><a href="https://github.com/Docheer/Neurocy">GitHub 源代码 / Source</a></header>
+<header><div><div class="eyebrow">NEUROCY / MICROSURGICAL ANATOMY</div><h1>脑干海绵状血管瘤<br><span style="color:#80d8d0">三维解剖与入路教学</span></h1><small>Brainstem & thalamic cavernous malformations · v0.5.1 local mesh preview</small></div><a href="https://github.com/Docheer/Neurocy">GitHub 源代码 / Source</a></header>
 <main>
 <section class="card"><div class="toolbar" id="views"><button data-view="front" disabled>前 / Anterior</button><button data-view="back" disabled>后 / Posterior</button><button data-view="left" disabled>侧 / Lateral</button><button data-view="top" disabled>上 / Superior</button><button id="fit" disabled>复位 / Fit</button><button id="pick" aria-pressed="false" disabled>标注 / Mark</button><button id="clear" disabled>清除 / Clear</button></div>
 <div id="stage"><div id="status" role="status">正在启动三维引擎 / Initializing 3D engine… 若长时间未启动，请使用独立 HTTPS 网页及支持 WebGL 的浏览器。</div><div id="hint">拖动旋转 · 双指缩放 · 点击识别 / Drag, pinch, tap to inspect. 标注仅为表面教学兴趣点。</div></div>
@@ -23,7 +23,7 @@
 <section class="card pad"><div class="eyebrow">CASE CONFERENCE</div><h2>病例讨论 / Case review</h2><label class="block">病灶与表面关系 / Surface relation<select id="surface"><option>未评估 / Unknown</option><option>外生性 / Exophytic</option><option>浅表或接触软膜、室管膜 / Superficial or surface contact</option><option>深部 / Deep</option></select></label><label class="block">发育性静脉异常 / DVA<select id="dva"><option>未评估 / Unknown</option><option>影像可见 / Present</option><option>未明确显示 / Not demonstrated</option></select></label><label class="block">症状与出血史 / Symptoms & hemorrhage<select id="history"><option>未评估 / Unknown</option><option>偶然发现 / Incidental</option><option>症状性出血 / Symptomatic hemorrhage</option><option>反复症状性出血 / Recurrent symptomatic hemorrhage</option></select></label><div id="discussion" class="notice" aria-live="polite"></div></section>
 <section class="card pad"><h2>证据与限制 / Evidence</h2><ul><li><a href="https://pubmed.ncbi.nlm.nih.gov/34920427/">Midbrain taxonomy</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/35334459/">Pontine taxonomy, part 1</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/35334460/">Part 2</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/35594887/">Medullary taxonomy</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/37209072/">Thalamic taxonomy</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/36681989/">Safety of brainstem safe entry zones</a></li></ul><div class="notice">相对安全进入区并非无风险区。当前尚未完成安全进入区、核团、传导束与网格的专业配准，不绘制未经验证的切开边界或自动手术轨迹。仅供专业教学讨论，不用于患者手术导航。</div></section>
 </aside></main>
-<footer>Model data: BodyParts3D, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC Attribution 4.0 International</a>. <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">Official licence</a> · OBJ mirror: <a href="https://github.com/ssrpw2/brain-atlas/tree/main/brain_obj">ssrpw2/brain-atlas</a>. Display adaptation: common rigid axis transformation, centering, highlighting and material colors. Upstream atlas coordinates are not validated for microsurgery. No patient data collected. <p>WebGL renderer: Three.js (MIT). v0.5 development preview; browser/device validation pending.</p></footer>
+<footer>Model data: BodyParts3D, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC Attribution 4.0 International</a>. <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">Official licence</a> · OBJ mirror: <a href="https://github.com/ssrpw2/brain-atlas/tree/main/brain_obj">ssrpw2/brain-atlas</a>. Display adaptation: common rigid axis transformation, centering, highlighting and material colors. Upstream atlas coordinates are not validated for microsurgery. No patient data collected. <p>WebGL renderer: Three.js (MIT). v0.5.1 development preview; browser/device validation pending.</p></footer>
 <noscript><p style="padding:20px">JavaScript 未运行。请在 Safari、Chrome 或 Edge 的独立网页中访问，不能通过静态附件预览进行交互。</p></noscript>
 <script>
 const clinicalData={
@@ -61,7 +61,7 @@ const catalog=[
 {key:'cerebellum',name:'小脑 / Cerebellum',color:0xb6928e,files:['cerebellum_FJ1781.obj','cerebellum_FJ1830.obj'],show:false},
 {key:'capsule',name:'内囊 / Internal capsule',color:0xf2e3bd,files:['internal_capsule_FJ1750.obj','internal_capsule_FJ1751.obj'],show:false}
 ];
-const base='https://raw.githubusercontent.com/ssrpw2/brain-atlas/main/brain_obj/';
+const base='./assets/';
 let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});}catch(e){status.textContent='WebGL 初始化失败 / WebGL unavailable. 请使用支持 WebGL 的浏览器。';throw e}
 window.atlasStarted=true;
@@ -91,7 +91,7 @@ meshProgress();
 async function loadOne(d,file){try{const response=await fetch(base+file,{signal:AbortSignal.timeout?AbortSignal.timeout(45000):undefined});if(!response.ok)throw Error('HTTP '+response.status);const data=await response.text();if(!/^v\s/m.test(data)||!/^f\s/m.test(data))throw Error('Invalid OBJ');const obj=loader.parse(data);let count=0;obj.traverse(o=>{if(!o.isMesh)return;if(!o.geometry?.attributes?.position?.count)return;count+=o.geometry.attributes.position.count;const mat=new THREE.MeshStandardMaterial({color:d.color,roughness:.64,metalness:0,side:THREE.DoubleSide});o.material=mat;o.userData={key:d.key,name:d.name,file};if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals()});if(!count)throw Error('No mesh geometry');groups.get(d.key).add(obj);loaded++}catch(e){errors.push(file+': '+e.message)}finally{meshProgress()}}
 const work=catalog.flatMap(d=>d.files.map(file=>[d,file]));
 let next=0;await Promise.all(Array.from({length:4},async()=>{while(next<work.length){const [d,f]=work[next++];await loadOne(d,f)}}));
-if(!loaded){status.textContent='所有解剖网格加载失败 / No meshes loaded. 检查 GitHub Raw 的网络访问。没有使用占位模型。';selection.textContent=errors.slice(0,3).join(' · ');throw Error('No anatomy meshes')}
+if(!loaded){status.textContent='所有解剖网格加载失败 / No meshes loaded. 检查网页部署是否包含 assets 目录。没有使用占位模型。';selection.textContent=errors.slice(0,3).join(' · ');throw Error('No anatomy meshes')}
 for(const d of catalog){const g=groups.get(d.key),i=inputs.get(d.key);i.disabled=!g.children.length;if(!g.children.length){i.checked=false;g.visible=false}}
 if(visibleBox().isEmpty()){for(const [key,g] of groups)if(g.children.length){g.visible=true;inputs.get(key).checked=true;break}}
 let b=visibleBox();model.position.sub(b.getCenter(new THREE.Vector3()));root.updateMatrixWorld(true);fit();
