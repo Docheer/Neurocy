@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Neurocy | 脑干海绵状血管瘤三维教学</title>
+<style>
+:root{color-scheme:dark;--bg:#09131c;--panel:#122331;--line:#29404f;--text:#e6eef2;--muted:#9fb8c6;--accent:#80d8d0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,sans-serif}header,main,footer{max-width:1500px;margin:auto;padding:20px}header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line)}h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(23px,3vw,34px);line-height:1.3}h2{font-size:19px}h3{font-size:15px;color:var(--accent)}small,.muted{color:var(--muted)}a{color:var(--accent)}.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--accent);font-weight:700}main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr);gap:16px;align-items:start}.card{border:1px solid var(--line);background:var(--panel);border-radius:16px;overflow:hidden}.pad{padding:16px}.toolbar{display:flex;gap:7px;flex-wrap:wrap;padding:12px;border-bottom:1px solid var(--line)}button,select,input{font:inherit}button,select{background:#192f3e;border:1px solid #36505e;border-radius:9px;color:var(--text);padding:9px 12px;min-height:44px;cursor:pointer}button:hover,button[aria-pressed=true]{background:#225151;border-color:#80d8d0}button:disabled{opacity:.45;cursor:not-allowed}#stage{height:clamp(370px,61vh,740px);position:relative;background:radial-gradient(ellipse at 50% 45%,#294354,#0c1721 75%);overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none}#status{position:absolute;left:12px;right:12px;top:12px;padding:9px 12px;border-radius:9px;background:#08121ce8;z-index:2;pointer-events:none;font-size:12px;color:var(--accent)}#hint{position:absolute;bottom:12px;left:12px;right:12px;pointer-events:none;background:#08121ccc;padding:9px;border-radius:9px;font-size:12px;color:var(--muted)}#selection{padding:12px 16px;min-height:55px;border-top:1px solid var(--line)}.layers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.layer{display:flex;align-items:center;gap:9px;padding:8px;border:1px solid var(--line);border-radius:8px;cursor:pointer}.layer input{width:20px;height:20px;accent-color:#80d8d0}.dot{width:10px;height:10px;border-radius:50%;flex:none}.stack{display:grid;gap:16px}label.block{display:block;margin:10px 0;color:var(--muted);font-size:13px}select{display:block;width:100%;margin-top:5px}input[type=range]{width:100%;accent-color:var(--accent)}.notice{background:#28312e;border-left:3px solid #e4bb70;padding:12px;font-size:13px;color:#e7d8b9}.section{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}ul{padding-left:20px;margin:6px 0}footer{font-size:12px;color:var(--muted)}@media(max-width:830px){header,main,footer{padding:12px}main{grid-template-columns:minmax(0,1fr)}#stage{height:clamp(350px,51vh,600px)}.toolbar{padding:8px}.toolbar button{font-size:12px;padding:8px 10px}.layers{font-size:13px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+</head>
+<body>
+<header><div><div class="eyebrow">NEUROCY / MICROSURGICAL ANATOMY</div><h1>脑干海绵状血管瘤<br><span style="color:#80d8d0">三维解剖与入路教学</span></h1><small>Brainstem & thalamic cavernous malformations · v0.5 mesh integration preview</small></div><a href="https://github.com/Docheer/Neurocy">GitHub 源代码 / Source</a></header>
+<main>
+<section class="card"><div class="toolbar" id="views"><button data-view="front" disabled>前 / Anterior</button><button data-view="back" disabled>后 / Posterior</button><button data-view="left" disabled>侧 / Lateral</button><button data-view="top" disabled>上 / Superior</button><button id="fit" disabled>复位 / Fit</button><button id="pick" aria-pressed="false" disabled>标注 / Mark</button><button id="clear" disabled>清除 / Clear</button></div>
+<div id="stage"><div id="status" role="status">正在启动三维引擎 / Initializing 3D engine… 若长时间未启动，请使用独立 HTTPS 网页及支持 WebGL 的浏览器。</div><div id="hint">拖动旋转 · 双指缩放 · 点击识别 / Drag, pinch, tap to inspect. 标注仅为表面教学兴趣点。</div></div>
+<div id="selection" aria-live="polite">等待解剖网格 / Waiting for anatomy meshes</div>
+<div class="pad"><h2>解剖图层 / Anatomy layers</h2><div id="layers" class="layers"></div><label class="block">实质透明度 / Tissue opacity <input id="opacity" type="range" min="0.15" max="1" step=".05" value="1"></label><p class="muted">保留上游网格相对坐标；不以生成几何体替代缺失解剖。模型为宏观解剖，非显微标本或患者特异性重建。</p><p class="muted"><a href="https://linkbag.github.io/neuroaxis-atlas/" target="_blank" rel="noopener">外部完整神经解剖图谱 / Explore independent NeuroAxis Atlas</a></p></div></section>
+<aside class="stack">
+<section class="card pad"><div class="eyebrow">CLINICAL ATLAS</div><h2>病灶分区与入路讨论</h2><label class="block">部位 / Region<select id="region"><option value="pons">桥脑 / Pons</option><option value="midbrain">中脑 / Midbrain</option><option value="medulla">延髓 / Medulla</option><option value="thalamus">丘脑（间脑） / Thalamus</option></select></label><label class="block">亚型 / Subtype<select id="subtype"></select></label><div id="clinical"></div></section>
+<section class="card pad"><div class="eyebrow">CASE CONFERENCE</div><h2>病例讨论 / Case review</h2><label class="block">病灶与表面关系 / Surface relation<select id="surface"><option>未评估 / Unknown</option><option>外生性 / Exophytic</option><option>浅表或接触软膜、室管膜 / Superficial or surface contact</option><option>深部 / Deep</option></select></label><label class="block">发育性静脉异常 / DVA<select id="dva"><option>未评估 / Unknown</option><option>影像可见 / Present</option><option>未明确显示 / Not demonstrated</option></select></label><label class="block">症状与出血史 / Symptoms & hemorrhage<select id="history"><option>未评估 / Unknown</option><option>偶然发现 / Incidental</option><option>症状性出血 / Symptomatic hemorrhage</option><option>反复症状性出血 / Recurrent symptomatic hemorrhage</option></select></label><div id="discussion" class="notice" aria-live="polite"></div></section>
+<section class="card pad"><h2>证据与限制 / Evidence</h2><ul><li><a href="https://pubmed.ncbi.nlm.nih.gov/34920427/">Midbrain taxonomy</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/35334459/">Pontine taxonomy, part 1</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/35334460/">Part 2</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/35594887/">Medullary taxonomy</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/37209072/">Thalamic taxonomy</a></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/36681989/">Safety of brainstem safe entry zones</a></li></ul><div class="notice">相对安全进入区并非无风险区。当前尚未完成安全进入区、核团、传导束与网格的专业配准，不绘制未经验证的切开边界或自动手术轨迹。仅供专业教学讨论，不用于患者手术导航。</div></section>
+</aside></main>
+<footer>Model data: BodyParts3D, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC Attribution 4.0 International</a>. <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">Official licence</a> · OBJ mirror: <a href="https://github.com/ssrpw2/brain-atlas/tree/main/brain_obj">ssrpw2/brain-atlas</a>. Display adaptation: common rigid axis transformation, centering, highlighting and material colors. Upstream atlas coordinates are not validated for microsurgery. No patient data collected. <p>WebGL renderer: Three.js (MIT). v0.5 development preview; browser/device validation pending.</p></footer>
+<noscript><p style="padding:20px">JavaScript 未运行。请在 Safari、Chrome 或 Edge 的独立网页中访问，不能通过静态附件预览进行交互。</p></noscript>
+<script>
+const clinicalData={
+pons:{name:'桥脑 / Pons',ref:'35334459',symptoms:'面部感觉或面神经功能障碍、外展障碍、长束征及共济失调；表现取决于受累亚区。 / CN V–VIII findings, long-tract signs and ataxia.',sub:[
+['基底部 / Basilar','前岩骨方向（文献报道的候选走廊） / Anterior transpetrous corridor','皮质脊髓束、基底动脉穿支 / CST and basilar perforators'],
+['三叉神经周围 / Peritrigeminal','扩大乙状窦后、桥小脑角方向 / Extended retrosigmoid, cerebellopontine angle','三叉神经根、长束、穿支 / CN V root, long tracts, perforators'],
+['小脑中脚 / Middle peduncular','扩大乙状窦后、小脑中脚方向 / Extended retrosigmoid, middle cerebellar peduncle','小脑中脚、面听神经及岩静脉 / MCP, CN VII–VIII, petrosal veins'],
+['小脑下脚 / Inferior peduncular','后外侧或第四脑室相关走廊比较，依据影像确认 / Compare posterolateral and ventricular corridors','小脑下脚、延髓交界与脑神经 / ICP, pontomedullary junction, cranial nerves'],
+['菱形窝 / Rhomboid','枕下经小脑延髓裂暴露第四脑室，讨论面神经丘上下区域 / Telovelar exposure and supra-/infrafacial regions','面神经内膝、外展核、内侧纵束 / Facial genu, abducens nucleus, MLF'],
+['橄榄体上方 / Supraolivary','桥延交界外侧走廊比较 / Compare lateral pontomedullary corridors','脑神经根、穿支与长束 / Cranial nerve roots, perforators, long tracts']]},
+midbrain:{name:'中脑 / Midbrain',ref:'34920427',symptoms:'动眼神经障碍、对侧运动或感觉障碍、震颤、共济失调及垂直凝视障碍。 / CN III deficits, crossed motor/sensory findings, ataxia and vertical gaze deficits.',sub:[['腹侧 / Ventral','经脚间池或周动眼神经方向讨论 / Interpeduncular or perioculomotor exposure discussion','动眼神经、大脑脚、穿支 / CN III, cerebral peduncles, perforators'],['外侧 / Lateral','侧中脑沟方向与颞下/幕下走廊比较 / Lateral mesencephalic sulcus, subtemporal or infratentorial exposure','滑车神经、丘系与穿支 / CN IV, lemnisci, perforators'],['背侧 / Dorsal','幕下小脑上与顶盖方向讨论 / Supracerebellar infratentorial, tectal exposure','上下丘、导水管、深静脉 / Colliculi, aqueduct, deep veins']]},
+medulla:{name:'延髓 / Medulla',ref:'35594887',symptoms:'吞咽、发音及呼吸循环相关障碍、交叉感觉运动障碍与共济失调。 / Bulbar dysfunction, crossed long-tract findings and ataxia.',sub:[['锥体 / Pyramidal','远外侧方向 / Far lateral','锥体束、椎动脉及穿支 / Pyramidal tracts, VA, perforators'],['橄榄体 / Olivary','远外侧方向 / Far lateral','后组脑神经、橄榄体及穿支 / Lower cranial nerves, olive, perforators'],['楔束区 / Cuneate','枕下经小脑延髓裂方向 / Suboccipital-telovelar','楔束核及小脑下脚 / Cuneate nucleus, ICP'],['薄束区 / Gracile','枕下经枕大池方向 / Suboccipital-transcisterna magna','薄束核、背侧延髓结构 / Gracile nucleus, dorsal medulla'],['三角区 / Trigonal','枕下经第四脑室方向 / Suboccipital-transventricular','舌下神经三角、迷走神经三角 / Hypoglossal and vagal trigones']]},
+thalamus:{name:'丘脑 / Thalamus (diencephalon)',ref:'37209072',symptoms:'偏身感觉障碍、运动障碍、认知与觉醒改变、视野障碍。 / Hemisensory deficits, motor, cognitive, arousal and visual symptoms.',sub:[['内侧 / Medial','经脑室及脉络裂相关走廊讨论 / Ventricular and transchoroidal corridor discussion','穹隆、深静脉、丘脑核团 / Fornix, deep veins, thalamic nuclei'],['外侧 / Lateral','外侧走廊比较，注意内囊关系 / Compare lateral corridors and internal capsule relation','内囊、投射纤维 / Internal capsule, projection fibers'],['后方 / Posterior','后部经脑室或幕下小脑上方向比较 / Posterior ventricular or supracerebellar corridor comparison','视放射、深静脉与丘脑枕 / Optic radiation, deep veins, pulvinar']]}}
+const $=id=>document.getElementById(id);
+function clinical(reset){const d=clinicalData[$('region').value];if(reset){$('subtype').replaceChildren(...d.sub.map((s,i)=>new Option(s[0],i)))}const s=d.sub[Number($('subtype').value)||0];$('clinical').innerHTML='<div class="section"><h3>症状定位 / Clinical localization</h3><p>'+d.symptoms+'</p><h3>候选暴露方向 / Literature-based discussion</h3><p>'+s[1]+'</p><h3>关键风险结构 / Structures at risk</h3><p>'+s[2]+'</p><small>中脑与丘脑为初步表面区域分组，非完整原文分类。候选方向不等于手术推荐。 <a href="https://pubmed.ncbi.nlm.nih.gov/'+d.ref+'/">文献 / Evidence</a></small></div>';updateDiscussion()}
+function updateDiscussion(){const d=clinicalData[$('region').value];$('discussion').textContent='讨论部位 / Region: '+d.name+'；表面关系 / Surface: '+$('surface').value+'；DVA: '+$('dva').value+'；病史 / History: '+$('history').value+'。需结合多序列 MRI、既往出血与功能状态、表面投影及重要传导束；确认静脉引流并尽量保护 DVA。比较候选走廊，而非依据本表自动确定手术适应证或路径。 / Review imaging, clinical course, function, venous drainage and corridor trade-offs.'}
+$('region').addEventListener('change',()=>clinical(true));$('subtype').addEventListener('change',()=>clinical(false));['surface','dva','history'].forEach(id=>$(id).addEventListener('change',updateDiscussion));clinical(true);
+window.addEventListener('error',()=>{if(!window.atlasStarted)$('status').textContent='三维引擎未能加载 / Engine unavailable. 检查网络、WebGL 与 HTTPS 网页环境。'});
+setTimeout(()=>{if(!window.atlasStarted)$('status').textContent='三维引擎未启动 / Engine not ready. 请检查 CDN 访问或使用独立 HTTPS 浏览器。'},15000);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {OBJLoader} from 'three/addons/loaders/OBJLoader.js';
+const by=id=>document.getElementById(id);
+const status=by('status'),stage=by('stage'),selection=by('selection');
+const catalog=[
+{key:'midbrain',name:'中脑 / Midbrain',color:0xe4bb9e,files:['midbrain_FJ1770.obj','midbrain_FJ1817.obj'],show:true},
+{key:'pons',name:'桥脑 / Pons',color:0xe7c6af,files:['pons_FJ1775.obj','pons_FJ1822.obj'],show:true},
+{key:'medulla',name:'延髓 / Medulla',color:0xd8ad93,files:['medulla_oblongata_FJ1769.obj','medulla_oblongata_FJ1831.obj'],show:true},
+{key:'thalamus',name:'丘脑 / Thalamus',color:0xc6a3d9,files:['thalamus_FJ1782.obj','thalamus_FJ1827.obj'],show:true},
+{key:'peduncle',name:'大脑脚 / Cerebral peduncles',color:0xd8d4a5,files:['cerebral_peduncle_FJ1774.obj','cerebral_peduncle_FJ1821.obj'],show:false},
+{key:'colliculus',name:'上下丘 / Colliculi',color:0xdd9e70,files:['superior_colliculus_FJ1779.obj','superior_colliculus_FJ1826.obj','inferior_colliculus_FJ1762.obj','inferior_colliculus_FJ1810.obj'],show:false},
+{key:'ventricles',name:'第三、四脑室 / Ventricles III–IV',color:0x67c7e3,files:['third_ventricle_FJ1730.obj','fourth_ventricle_FJ1731.obj'],show:false},
+{key:'cerebellum',name:'小脑 / Cerebellum',color:0xb6928e,files:['cerebellum_FJ1781.obj','cerebellum_FJ1830.obj'],show:false},
+{key:'capsule',name:'内囊 / Internal capsule',color:0xf2e3bd,files:['internal_capsule_FJ1750.obj','internal_capsule_FJ1751.obj'],show:false}
+];
+const base='https://raw.githubusercontent.com/ssrpw2/brain-atlas/main/brain_obj/';
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});}catch(e){status.textContent='WebGL 初始化失败 / WebGL unavailable. 请使用支持 WebGL 的浏览器。';throw e}
+window.atlasStarted=true;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1,.1,2500);
+camera.position.set(0,0,160);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.085;controls.minDistance=8;controls.maxDistance=650;controls.target.set(0,0,0);
+scene.add(new THREE.HemisphereLight(0xddefff,0x79605c,2.2));
+for(const [color,intensity,pos] of [[0xffe3cd,3.0,[100,130,160]],[0x9cceff,1.8,[-100,45,-100]]]){const l=new THREE.DirectionalLight(color,intensity);l.position.set(...pos);scene.add(l)}
+const root=new THREE.Group(),model=new THREE.Group(),markers=new THREE.Group();root.add(model,markers);scene.add(root);
+model.rotation.x=-Math.PI/2;
+const loader=new OBJLoader(),ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),groups=new Map(),errors=[];
+let loaded=0,total=catalog.reduce((a,x)=>a+x.files.length,0),selected=null,markMode=false,fitRadius=60;
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);resize();
+function visibleMeshes(){const meshes=[];root.updateMatrixWorld(true);for(const g of groups.values())if(g.visible)g.traverse(o=>{if(o.isMesh)meshes.push(o)});return meshes}
+function visibleBox(){const b=new THREE.Box3();for(const o of visibleMeshes())b.union(new THREE.Box3().setFromObject(o));return b}
+function fit(direction=new THREE.Vector3(0,.06,1)){const b=visibleBox();if(b.isEmpty())return;const s=b.getSize(new THREE.Vector3());controls.target.copy(b.getCenter(new THREE.Vector3()));fitRadius=Math.max(s.y,s.x/camera.aspect,s.z)*.65/Math.tan(THREE.MathUtils.degToRad(camera.fov/2));camera.position.copy(controls.target).addScaledVector(direction.normalize(),fitRadius);camera.lookAt(controls.target);controls.update()}
+function selectedMaterial(o,on){if(o?.material?.emissive)o.material.emissive.setHex(on?0x483112:0x000000)}
+function setSelected(o){selectedMaterial(selected,false);selected=o;if(o){selectedMaterial(o,true);selection.textContent=o.userData.name+' · '+o.userData.file+' / BodyParts3D surface mesh'}else selection.textContent='未选中 / No structure selected'}
+function layerUI(d,g){const label=document.createElement('label');label.className='layer';const input=document.createElement('input');input.type='checkbox';input.checked=d.show;input.disabled=true;input.dataset.layer=d.key;const dot=document.createElement('span');dot.className='dot';dot.style.background='#'+d.color.toString(16).padStart(6,'0');label.append(input,dot,document.createTextNode(d.name));by('layers').append(label);input.addEventListener('change',()=>{g.visible=input.checked;if(selected&&!visibleMeshes().includes(selected))setSelected(null)});return input}
+const inputs=new Map();
+for(const d of catalog){const g=new THREE.Group();g.name=d.key;g.visible=d.show;model.add(g);groups.set(d.key,g);inputs.set(d.key,layerUI(d,g))}
+function meshProgress(){status.textContent='解剖网格 / Anatomy meshes: '+loaded+' / '+total+(errors.length?' · failed '+errors.length:'')}
+meshProgress();
+async function loadOne(d,file){try{const response=await fetch(base+file,{signal:AbortSignal.timeout?AbortSignal.timeout(45000):undefined});if(!response.ok)throw Error('HTTP '+response.status);const data=await response.text();if(!/^v\s/m.test(data)||!/^f\s/m.test(data))throw Error('Invalid OBJ');const obj=loader.parse(data);let count=0;obj.traverse(o=>{if(!o.isMesh)return;if(!o.geometry?.attributes?.position?.count)return;count+=o.geometry.attributes.position.count;const mat=new THREE.MeshStandardMaterial({color:d.color,roughness:.64,metalness:0,side:THREE.DoubleSide});o.material=mat;o.userData={key:d.key,name:d.name,file};if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals()});if(!count)throw Error('No mesh geometry');groups.get(d.key).add(obj);loaded++}catch(e){errors.push(file+': '+e.message)}finally{meshProgress()}}
+const work=catalog.flatMap(d=>d.files.map(file=>[d,file]));
+let next=0;await Promise.all(Array.from({length:4},async()=>{while(next<work.length){const [d,f]=work[next++];await loadOne(d,f)}}));
+if(!loaded){status.textContent='所有解剖网格加载失败 / No meshes loaded. 检查 GitHub Raw 的网络访问。没有使用占位模型。';selection.textContent=errors.slice(0,3).join(' · ');throw Error('No anatomy meshes')}
+for(const d of catalog){const g=groups.get(d.key),i=inputs.get(d.key);i.disabled=!g.children.length;if(!g.children.length){i.checked=false;g.visible=false}}
+if(visibleBox().isEmpty()){for(const [key,g] of groups)if(g.children.length){g.visible=true;inputs.get(key).checked=true;break}}
+let b=visibleBox();model.position.sub(b.getCenter(new THREE.Vector3()));root.updateMatrixWorld(true);fit();
+status.textContent='已载入 / Loaded '+loaded+' / '+total+' BodyParts3D meshes'+(errors.length?' · '+errors.length+' failed':'')+' · WebGL ready';
+selection.textContent=errors.length?'部分网格缺失 / Partial dataset: '+errors.map(e=>e.split(':')[0]).join(', '):'点击识别真实解剖网格 / Tap a structure to identify';
+for(const btn of document.querySelectorAll('#views button'))btn.disabled=false;
+by('opacity').addEventListener('input',e=>{const value=Number(e.target.value);for(const g of groups.values())g.traverse(o=>{if(o.isMesh){o.material.opacity=value;o.material.transparent=value<.99;o.material.depthWrite=value>=.99;o.material.needsUpdate=true}})});
+for(const btn of document.querySelectorAll('[data-view]'))btn.addEventListener('click',()=>{const vec={front:[0,0,1],back:[0,0,-1],left:[-1,0,0],top:[0,1,.001]}[btn.dataset.view];fit(new THREE.Vector3(...vec))});
+by('fit').onclick=()=>fit();
+by('pick').onclick=()=>{markMode=!markMode;by('pick').setAttribute('aria-pressed',String(markMode));selection.textContent=markMode?'点击表面放置教学标注（不代表安全进入区） / Tap to mark surface interest point.':'已退出标注模式 / Inspect mode'};
+by('clear').onclick=()=>{while(markers.children.length){const m=markers.children[0];markers.remove(m);m.geometry.dispose();m.material.dispose()}setSelected(null)};
+let start=null,multitouch=false;
+renderer.domElement.addEventListener('pointerdown',e=>{if(start)multitouch=true;else{start={x:e.clientX,y:e.clientY,id:e.pointerId};multitouch=false}});
+renderer.domElement.addEventListener('pointercancel',()=>{start=null;multitouch=false});
+renderer.domElement.addEventListener('pointerup',e=>{if(!start||e.pointerId!==start.id)return;const click=!multitouch&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<7;start=null;if(!click)return;const rect=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(visibleMeshes(),false)[0];if(!hit)return;setSelected(hit.object);if(markMode){const m=new THREE.Mesh(new THREE.SphereGeometry(.65,20,12),new THREE.MeshStandardMaterial({color:0xffc86c,emissive:0x5a3000}));m.position.copy(root.worldToLocal(hit.point.clone()));markers.add(m);selection.textContent=hit.object.userData.name+' · 教学表面标注 / Surface teaching marker; not a surgical entry point.'}});
+by('region').addEventListener('change',()=>{const g=groups.get(by('region').value);if(!g?.children.length)return;g.visible=true;inputs.get(by('region').value).checked=true;const first=[];g.traverse(o=>{if(o.isMesh)first.push(o)});setSelected(first[0]);const b=new THREE.Box3().setFromObject(g);const target=b.getCenter(new THREE.Vector3());const offset= camera.position.clone().sub(controls.target);controls.target.copy(target);camera.position.copy(target).add(offset);controls.update()});
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();status.textContent='WebGL context lost / 图形上下文丢失，请刷新页面'});
+renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera)});
+</script>
+</body></html>
